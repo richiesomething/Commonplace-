@@ -108,6 +108,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .intro .tagline { margin: 0; }
 .coming-soon { width: min(220px, 60%); margin-top: 0.5rem; }
+.opening-when { margin: -0.25rem 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; color: var(--tomato-red); }
 .intro-text { margin: 0; max-width: 60ch; color: rgb(35 50 74 / 0.85); text-wrap: pretty; }
 
 /* Tagline, set in old letterpress italic to sit with the wordmark */
@@ -642,3 +643,5 @@ a.button { display: inline-block; text-decoration: none; color: #fff; }
   .sub-nav { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; gap: 1.2rem; scrollbar-width: none; }
   .sub-nav::-webkit-scrollbar { display: none; }
 }
+/* Soft opening card on Events: a little warmer than the rest */
+.event--opening { border-color: var(--tomato-red); background: #FBF3EC; }
