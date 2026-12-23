@@ -1,5 +1,16 @@
 // Events: live "spots left" from Square (through /api/events), shared by the
 // Events page and each event's registration page (see register.js).
+// Anything with data-ends="<date>" hides once that time has passed;
+// anything with data-starts="<date>" shows only after it.
+(function () {
+  const now = Date.now();
+  document.querySelectorAll("[data-ends]").forEach((el) => { if (now > Date.parse(el.dataset.ends)) el.hidden = true; });
+  document.querySelectorAll("[data-starts]").forEach((el) => { el.hidden = now <= Date.parse(el.dataset.starts); });
+  const list = document.querySelector(".event-list");
+  const none = document.getElementById("no-events");
+  if (list && none) none.hidden = [...list.children].some((li) => !li.hidden);
+})();
+
 window.CommonplaceEvents = (function () {
   let cached = null;
   function load() {

@@ -5,6 +5,9 @@
 //   GET  /api/events         spots left for each event in events-config.js
 //   POST /api/register       register for an event: a Square checkout link for
 //                            paid tickets, or a $0 Square order for free ones
+//   POST /api/waitlist       join a sold-out event's waitlist (a Square customer group)
+//   GET  /api/guests         who registered / is waitlisted for each event; needs the
+//                            X-Guest-Password header to match the GUEST_LIST_PASSWORD secret
 //
 // Secret (set in Cloudflare: Workers & Pages > commonplace > Settings >
 // Variables and Secrets): SQUARE_ACCESS_TOKEN, the shop's Square production
@@ -72,7 +75,9 @@ async function eventsStatus(env) {
   const left = await spotsLeft(env, ids);
   const out = {};
   for (const [slug, e] of Object.entries(EVENTS)) {
-    out[slug] = e.ticketVariationId ? { open: true, spotsLeft: left[e.ticketVariationId] ?? 0 } : { open: false };
+    const over = e.ends && Date.now() > Date.parse(e.ends);
+    out[slug] = over ? { open: false, over: true }
+      : e.ticketVariationId ? { open: true, spotsLeft: left[e.ticketVariationId] ?? 0 } : { open: false };
   }
   return out;
 }
@@ -125,6 +130,7 @@ async function register(request, env) {
   const slug = String(body.event || "");
   const e = EVENTS[slug];
   if (!e || !e.ticketVariationId) return json({ ok: false, error: "not_open" }, 400);
+  if (e.ends && Date.now() > Date.parse(e.ends)) return json({ ok: false, error: "event_over" }, 400);
 
   const name = String(body.name || "").trim().slice(0, 100);
   const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
@@ -176,6 +182,137 @@ async function register(request, env) {
   return json({ ok: true, registered: true });
 }
 
+// ---------- Waitlist and guest list ----------
+
+// The customer used to test registration before launch; left out of guest lists.
+const TEST_EMAIL = "website-test@commonplacestationery.com";
+
+const waitlistName = (e) => `Waitlist: ${e.name} (${e.when})`.slice(0, 100);
+
+// The Square customer group that holds an event's waitlist (made the first time it's needed).
+async function waitlistGroup(env, e, create) {
+  const name = waitlistName(e);
+  let cursor;
+  do {
+    const page = await sq(env, "GET", `/customers/groups${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`);
+    const found = (page.groups || []).find((g) => g.name === name);
+    if (found) return found.id;
+    cursor = page.cursor;
+  } while (cursor);
+  if (!create) return null;
+  const made = await sq(env, "POST", "/customers/groups", { idempotency_key: crypto.randomUUID(), group: { name } });
+  return made.group.id;
+}
+
+async function joinWaitlist(request, env) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: "bad_request" }, 400);
+  }
+  if (body.website) return json({ ok: true }); // spam trap
+  const slug = String(body.event || "");
+  const e = EVENTS[slug];
+  if (!e || !e.ticketVariationId) return json({ ok: false, error: "not_open" }, 400);
+  if (e.ends && Date.now() > Date.parse(e.ends)) return json({ ok: false, error: "event_over" }, 400);
+  const name = String(body.name || "").trim().slice(0, 100);
+  const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
+  if (!name) return json({ ok: false, error: "name" }, 400);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "email" }, 400);
+  const left = (await spotsLeft(env, [e.ticketVariationId]))[e.ticketVariationId] ?? 0;
+  if (left > 0) return json({ ok: false, error: "has_spots", spotsLeft: left }, 409);
+  const customerId = await customerFor(env, name, email);
+  const groupId = await waitlistGroup(env, e, true);
+  await sq(env, "PUT", `/customers/${customerId}/groups/${groupId}`);
+  return json({ ok: true });
+}
+
+function sameSecret(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function guestList(request, env) {
+  if (!env.GUEST_LIST_PASSWORD) return json({ ok: false, error: "not_set_up" }, 503);
+  if (!sameSecret(request.headers.get("X-Guest-Password") || "", env.GUEST_LIST_PASSWORD)) {
+    return json({ ok: false, error: "wrong_password" }, 401);
+  }
+  const events = Object.entries(EVENTS).filter(([, e]) => e.ticketVariationId);
+  const byVariation = Object.fromEntries(events.map(([slug, e]) => [e.ticketVariationId, slug]));
+  const guests = Object.fromEntries(events.map(([slug]) => [slug, []]));
+
+  // Completed orders since ticket sales began that include an event ticket.
+  let cursor;
+  do {
+    const page = await sq(env, "POST", "/orders/search", {
+      location_ids: [LOCATION_ID],
+      limit: 500,
+      ...(cursor ? { cursor } : {}),
+      query: {
+        filter: {
+          state_filter: { states: ["COMPLETED"] },
+          date_time_filter: { closed_at: { start_at: "2026-12-20T00:00:00Z" } },
+        },
+        sort: { sort_field: "CLOSED_AT", sort_order: "ASC" },
+      },
+    });
+    for (const o of page.orders || []) {
+      for (const li of o.line_items || []) {
+        const slug = byVariation[li.catalog_object_id];
+        if (!slug) continue;
+        const e = EVENTS[slug];
+        guests[slug].push({
+          orderId: o.id,
+          customerId: o.customer_id || "",
+          registeredAt: o.closed_at || o.created_at,
+          addOn: Boolean(e.addOn && (o.line_items || []).some((x) => x.catalog_object_id === e.addOn.variationId)),
+          paid: (o.total_money && o.total_money.amount) || 0,
+        });
+      }
+    }
+    cursor = page.cursor;
+  } while (cursor);
+
+  // Names and emails from Square Customers.
+  const ids = [...new Set(Object.values(guests).flat().map((g) => g.customerId).filter(Boolean))];
+  const people = {};
+  for (let i = 0; i < ids.length; i += 100) {
+    const data = await sq(env, "POST", "/customers/bulk-retrieve", { customer_ids: ids.slice(i, i + 100) });
+    for (const [id, r] of Object.entries(data.responses || {})) if (r.customer) people[id] = r.customer;
+  }
+  const person = (c) => ({
+    name: [c.given_name, c.family_name].filter(Boolean).join(" ") || "(no name)",
+    email: c.email_address || "",
+  });
+
+  const left = await spotsLeft(env, events.map(([, e]) => e.ticketVariationId));
+  const out = [];
+  for (const [slug, e] of events) {
+    const list = guests[slug]
+      .map((g) => ({ ...g, ...(people[g.customerId] ? person(people[g.customerId]) : { name: "(walk-in or unknown)", email: "" }) }))
+      .filter((g) => g.email !== TEST_EMAIL); // the checkout test from Dec 2026
+    let waitlist = [];
+    const groupId = await waitlistGroup(env, e, false);
+    if (groupId) {
+      let c2;
+      do {
+        const page = await sq(env, "POST", "/customers/search", {
+          limit: 100,
+          ...(c2 ? { cursor: c2 } : {}),
+          query: { filter: { group_ids: { all: [groupId] } }, sort: { field: "CREATED_AT", order: "ASC" } },
+        });
+        waitlist.push(...(page.customers || []).map(person));
+        c2 = page.cursor;
+      } while (c2);
+    }
+    out.push({ slug, name: e.name, when: e.when, spotsLeft: left[e.ticketVariationId] ?? 0, guests: list, waitlist });
+  }
+  return json({ ok: true, events: out });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -206,6 +343,24 @@ export default {
       if (!env.SQUARE_ACCESS_TOKEN) return json({ ok: false, error: "no_token" }, 503);
       try {
         return await register(request, env);
+      } catch (err) {
+        return json({ ok: false, error: String(err.message || err) }, 502);
+      }
+    }
+
+    if (url.pathname === "/api/waitlist" && request.method === "POST") {
+      if (!env.SQUARE_ACCESS_TOKEN) return json({ ok: false, error: "no_token" }, 503);
+      try {
+        return await joinWaitlist(request, env);
+      } catch (err) {
+        return json({ ok: false, error: String(err.message || err) }, 502);
+      }
+    }
+
+    if (url.pathname === "/api/guests" && request.method === "GET") {
+      if (!env.SQUARE_ACCESS_TOKEN) return json({ ok: false, error: "no_token" }, 503);
+      try {
+        return await guestList(request, env);
       } catch (err) {
         return json({ ok: false, error: String(err.message || err) }, 502);
       }

@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=IM+Fell+English:ital@1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Commonplace Stationery", "description": "A cozy little shop for paper, pens, & people who love them. Journals, stickers, washi tape, pens and more in Heritage Square, Oxnard.", "url": "https://commonplacestationery.com/", "image": "https://commonplacestationery.com/assets/img/share.jpg", "logo": "https://commonplacestationery.com/assets/img/icon-512.png", "email": "commonplace.stationery@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "220 W 7th St", "addressLocality": "Oxnard", "addressRegion": "CA", "postalCode": "93030", "addressCountry": "US"}, "geo": {"@type": "GeoCoordinates", "latitude": 34.1948193, "longitude": -119.1793834}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "18:00", "validFrom": "2027-01-09"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "17:00", "validFrom": "2027-01-09"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "11:00", "closes": "17:00", "validFrom": "2027-01-09"}], "sameAs": ["https://www.instagram.com/commonplacestationery/"]}</script>
 </head>
 <body>
   <div class="gingham" aria-hidden="true"></div>
@@ -43,18 +44,18 @@
     <div class="intro">
       <p class="tagline">A cozy little shop for paper, pens, &amp; people who love them.</p>
       <p class="intro-text">Come on into our cozy little shop and browse shelves of journals, notebooks, paper, pens, stickers, washi tape, cards, and more.</p>
-      <img class="coming-soon" src="assets/img/coming-soon.svg" width="320" height="220" alt="Soft opening, January 9, 2027">
-      <p class="opening-when"><time datetime="2027-01-09T10:00">Saturday, January 9</time> · 10am – 5pm</p>
+      <img data-ends="2027-01-09T17:00:00-08:00" class="coming-soon" src="assets/img/coming-soon.svg" width="320" height="220" alt="Soft opening, January 9, 2027">
+      <p class="opening-when" data-ends="2027-01-09T17:00:00-08:00"><time datetime="2027-01-09T10:00">Saturday, January 9</time> · 10am – 5pm</p>
     </div>
 
     <hr class="divider">
 
-    <section class="workshop" id="workshop" aria-labelledby="workshop-title">
+    <section class="workshop" id="workshop" aria-labelledby="workshop-title" data-ends="2027-01-28T20:00:00-08:00">
       <p class="eyebrow">Upcoming Events</p>
       <h2 class="workshop-name" id="workshop-title">Come Create With Us</h2>
       <ul class="home-events">
-        <li><a href="scrap-sundays.html"><strong>Scrap Sundays: Year of Analog</strong><span>Sunday, January 17 · 5–7pm · $12</span></a></li>
-        <li><a href="centered-rooted.html"><strong>Centered &amp; Rooted Journal Club</strong><span>Thursday, January 28 · 6–8pm · Free this time</span></a></li>
+        <li data-ends="2027-01-17T19:00:00-08:00"><a href="scrap-sundays.html"><strong>Scrap Sundays: Year of Analog</strong><span>Sunday, January 17 · 5–7pm · $12</span></a></li>
+        <li data-ends="2027-01-28T20:00:00-08:00"><a href="centered-rooted.html"><strong>Centered &amp; Rooted Journal Club</strong><span>Thursday, January 28 · 6–8pm · Free this time</span></a></li>
       </ul>
       <a class="button" href="events.html">See Events &amp; Register</a>
     </section>
@@ -75,7 +76,7 @@
           <tr data-days="0"><th scope="row">Sunday</th><td>11am – 5pm</td></tr>
         </tbody>
       </table>
-      <p class="hours-soon">Our soft opening is <strong>Saturday, January 9</strong>, 10am–5pm.</p>
+      <p class="hours-soon" data-ends="2027-01-09T17:00:00-08:00">Our soft opening is <strong>Saturday, January 9</strong>, 10am–5pm.</p>
     </section>
   </main>
   <footer class="site-footer" aria-labelledby="visit-title">
@@ -104,6 +105,7 @@
   </footer>
   <div class="gingham" aria-hidden="true"></div>
 
+  <script src="js/events.js"></script>
   <script src="js/hours.js"></script>
 </body>
 </html>

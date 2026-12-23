@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Guest List · Commonplace Stationery</title>
+  <meta name="description" content="Private guest list for Commonplace Stationery events.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#23324A">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=IM+Fell+English:ital@1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="gingham" aria-hidden="true"></div>
+  <main class="page guests-page">
+    <header class="page-header">
+      <a class="wordmark guests-wordmark" href="index.html"><img src="assets/img/wordmark.webp" width="1769" height="401" alt="Commonplace Stationery, home"></a>
+      <h1>Guest List</h1>
+    </header>
+
+    <form class="guests-login reg" id="guests-login" novalidate>
+      <h2>Staff only</h2>
+      <p class="reg-fine">Enter the guest list password.</p>
+      <label for="guests-password">Password</label>
+      <input id="guests-password" name="password" type="password" autocomplete="current-password" required>
+      <p class="reg-error" id="guests-error" role="alert" hidden></p>
+      <button class="button" type="submit">Show Guest List</button>
+    </form>
+
+    <div class="guests" id="guests" hidden>
+      <div class="guests-bar">
+        <button class="button button--quiet" type="button" id="guests-refresh">Refresh</button>
+        <span class="guests-updated" id="guests-updated"></span>
+        <button class="text-button" type="button" id="guests-signout">Sign out</button>
+      </div>
+      <div id="guests-events"></div>
+      <p class="reg-fine">Check-in marks are saved on this device only.</p>
+    </div>
+  </main>
+  <div class="gingham" aria-hidden="true"></div>
+  <script src="js/guests.js"></script>
+</body>
+</html>

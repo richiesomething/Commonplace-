@@ -15,6 +15,7 @@ export const EVENTS = {
     name: "Scrap Sundays: Year of Analog",
     when: "Sunday, January 17, 5–7pm",
     page: "scrap-sundays.html",
+    ends: "2027-01-17T19:00:00-08:00", // registration closes when the event ends
     priceCents: 1200,
     ticketVariationId: "UPI7A6G4PP7BS5I2F6XA5O7Z", // Square: "Scrap Sundays: Year of Analog – Jan 17 Ticket"
   },
@@ -22,6 +23,7 @@ export const EVENTS = {
     name: "Centered & Rooted Journal Club",
     when: "Thursday, January 28, 6–8pm",
     page: "centered-rooted.html",
+    ends: "2027-01-28T20:00:00-08:00",
     priceCents: 0,
     ticketVariationId: "3MGDIPAVTIUFF3KHZGEZJYKH", // Square: "Centered & Rooted Journal Club – Jan 28 RSVP"
     addOn: {

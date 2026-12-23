@@ -631,3 +631,32 @@ a.button { display: inline-block; text-decoration: none; color: #fff; }
 .reg-fine { margin: 0.3rem 0 0; font-size: 0.85rem; color: rgb(35 50 74 / 0.75); }
 .reg-done h3 { margin: 0 0 0.3rem; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; }
 .reg-done p { margin: 0; }
+
+.event-over { margin: 0; padding: 1.25rem 1.5rem; border: 3px double var(--natural-oak); background: #FBF8F1; }
+
+/* ---------- Private guest list ---------- */
+.guests-wordmark { width: min(220px, 60%); }
+.guests-login { max-width: 26rem; width: 100%; margin-inline: auto; }
+.guests-login input { font: 1rem var(--font-body); padding: 0.55rem 0.7rem; border: 1px solid rgb(35 50 74 / 0.3); border-radius: 6px; }
+.guests-login .button { align-self: flex-start; }
+.guests { display: flex; flex-direction: column; gap: 1.5rem; }
+.guests-bar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.guests-updated { font-size: 0.85rem; color: rgb(35 50 74 / 0.7); }
+.text-button { margin-left: auto; background: none; border: 0; padding: 0.4rem 0; font: inherit; font-size: 0.9rem; color: var(--ink-navy); text-decoration: underline; text-decoration-color: var(--natural-oak); cursor: pointer; }
+.guests-event { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; border: 3px double var(--natural-oak); background: #FBF8F1; }
+.guests-head h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.15; }
+.guests-when, .guests-count { margin: 0.15rem 0 0; }
+.guests-count { font-weight: 600; }
+.guests-empty { margin: 0; font-style: italic; color: rgb(35 50 74 / 0.75); }
+.guests-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.guest { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px dotted rgb(35 50 74 / 0.25); }
+.guest:last-child { border-bottom: 0; }
+.guest input { width: 1.4rem; height: 1.4rem; margin-top: 0.15rem; accent-color: var(--french-blue); flex: none; }
+.guest label { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
+.guest-name { font-weight: 600; }
+.guest-meta { font-size: 0.85rem; color: rgb(35 50 74 / 0.75); overflow-wrap: anywhere; }
+.guest.is-in .guest-name { color: #3E5A82; }
+.guest.is-in .guest-name::after { content: " ✓"; }
+.guests-wait-title { margin: 0.5rem 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
+.guests-wait { margin: 0; padding-left: 1.4rem; }
+.guests-wait li { padding: 0.2rem 0; overflow-wrap: anywhere; }
