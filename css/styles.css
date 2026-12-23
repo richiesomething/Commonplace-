@@ -588,6 +588,7 @@ a.button { display: inline-block; text-decoration: none; color: #fff; }
 }
 .date-tile--blue .date-tile-num { background: var(--french-blue); }
 .date-tile--ochre .date-tile-num { background: var(--ochre); }
+.date-tile--red .date-tile-num { background: var(--tomato-red); }
 .date-tile--lg { width: 7rem; }
 .date-tile--lg .date-tile-num { font-size: 2.6rem; padding: 0.8rem 0; }
 
