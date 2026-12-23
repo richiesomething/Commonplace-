@@ -83,21 +83,42 @@ async function eventsStatus(env) {
 }
 
 // Find the customer by email, or add them, so the order shows who registered.
-async function customerFor(env, name, email) {
+// US phone numbers as +1XXXXXXXXXX; anything else is left off (it's optional).
+function cleanPhone(raw) {
+  const d = String(raw || "").replace(/\D/g, "");
+  if (d.length === 10) return "+1" + d;
+  if (d.length === 11 && d[0] === "1") return "+" + d;
+  return "";
+}
+
+async function customerFor(env, name, email, phone) {
   const found = await sq(env, "POST", "/customers/search", {
     limit: 1,
     query: { filter: { email_address: { exact: email } } },
   });
-  if (found.customers && found.customers[0]) return found.customers[0].id;
+  const existing = found.customers && found.customers[0];
+  if (existing) {
+    if (phone && !existing.phone_number) {
+      // Add the phone number they gave; a refusal from Square is not worth failing the sign-up.
+      await sq(env, "PUT", `/customers/${existing.id}`, { phone_number: phone, version: existing.version }).catch(() => {});
+    }
+    return { id: existing.id, phone };
+  }
   const [given, ...rest] = name.split(/\s+/);
-  const made = await sq(env, "POST", "/customers", {
-    idempotency_key: crypto.randomUUID(),
+  const base = {
     given_name: given,
     family_name: rest.join(" ") || undefined,
     email_address: email,
     note: "Added by the website when registering for an event.",
-  });
-  return made.customer.id;
+  };
+  try {
+    const made = await sq(env, "POST", "/customers", { idempotency_key: crypto.randomUUID(), ...base, ...(phone ? { phone_number: phone } : {}) });
+    return { id: made.customer.id, phone };
+  } catch (err) {
+    if (!phone) throw err;
+    const made = await sq(env, "POST", "/customers", { idempotency_key: crypto.randomUUID(), ...base }); // try again without the phone
+    return { id: made.customer.id, phone: "" }; // Square didn't accept the number, so don't use it elsewhere
+  }
 }
 
 // One ticket per person: has this customer already completed an order with this ticket?
@@ -134,6 +155,7 @@ async function register(request, env) {
 
   const name = String(body.name || "").trim().slice(0, 100);
   const email = String(body.email || "").trim().toLowerCase().slice(0, 200);
+  const phone = cleanPhone(body.phone);
   const qty = parseInt(body.qty, 10);
   const addOn = Boolean(body.addOn && e.addOn && e.addOn.variationId);
   if (!name) return json({ ok: false, error: "name" }, 400);
@@ -144,7 +166,8 @@ async function register(request, env) {
   if (left <= 0) return json({ ok: false, error: "full", spotsLeft: 0 }, 409);
   if (qty > left) return json({ ok: false, error: "not_enough", spotsLeft: left }, 409);
 
-  const customerId = await customerFor(env, name, email);
+  const who = await customerFor(env, name, email, phone);
+  const customerId = who.id;
   if (await alreadyRegistered(env, customerId, e.ticketVariationId)) {
     return json({ ok: false, error: "already_registered" }, 409);
   }
@@ -170,7 +193,7 @@ async function register(request, env) {
         ask_for_shipping_address: false,
         allow_tipping: false,
       },
-      pre_populated_data: { buyer_email: email },
+      pre_populated_data: { buyer_email: email, ...(who.phone ? { buyer_phone_number: who.phone } : {}) },
       payment_note: `${e.name}, ${e.when}: ${name}`.slice(0, 500),
     });
     return json({ ok: true, checkoutUrl: link.payment_link.url });
@@ -222,7 +245,7 @@ async function joinWaitlist(request, env) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "email" }, 400);
   const left = (await spotsLeft(env, [e.ticketVariationId]))[e.ticketVariationId] ?? 0;
   if (left > 0) return json({ ok: false, error: "has_spots", spotsLeft: left }, 409);
-  const customerId = await customerFor(env, name, email);
+  const customerId = (await customerFor(env, name, email, cleanPhone(body.phone))).id;
   const groupId = await waitlistGroup(env, e, true);
   await sq(env, "PUT", `/customers/${customerId}/groups/${groupId}`);
   return json({ ok: true });
@@ -286,6 +309,7 @@ async function guestList(request, env) {
   const person = (c) => ({
     name: [c.given_name, c.family_name].filter(Boolean).join(" ") || "(no name)",
     email: c.email_address || "",
+    phone: c.phone_number || "",
   });
 
   const left = await spotsLeft(env, events.map(([, e]) => e.ticketVariationId));

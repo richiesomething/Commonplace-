@@ -52,7 +52,7 @@
         const label = el("label");
         label.htmlFor = id;
         label.append(el("span", "guest-name", g.name));
-        const meta = [g.email, "registered " + date(g.registeredAt)];
+        const meta = [g.email, g.phone, "registered " + date(g.registeredAt)];
         if (g.addOn) meta.push("+ mini scrap pack");
         label.append(el("span", "guest-meta", meta.filter(Boolean).join(" · ")));
         li.append(cb, label);
@@ -63,7 +63,7 @@
       if (ev.waitlist.length) {
         sec.append(el("h3", "guests-wait-title", `Waitlist (${ev.waitlist.length})`));
         const ol = el("ol", "guests-wait");
-        ev.waitlist.forEach((p) => ol.append(el("li", null, [p.name, p.email].filter(Boolean).join(" · "))));
+        ev.waitlist.forEach((p) => ol.append(el("li", null, [p.name, p.email, p.phone].filter(Boolean).join(" · "))));
         sec.append(ol);
       }
       return sec;

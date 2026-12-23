@@ -83,7 +83,7 @@
         const res = await fetch("/api/waitlist", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ event: slug, name, email: email.value.trim(), website: form.elements.website.value }),
+          body: JSON.stringify({ event: slug, name, email: email.value.trim(), phone: form.elements.phone.value.trim(), website: form.elements.website.value }),
         });
         const data = await res.json().catch(() => ({}));
         if (data.ok) {
@@ -101,7 +101,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          event: slug, name, email: email.value.trim(), qty: qtyEl.value,
+          event: slug, name, email: email.value.trim(), phone: form.elements.phone.value.trim(), qty: qtyEl.value,
           addOn: Boolean(addOnEl && addOnEl.checked), website: form.elements.website.value,
         }),
       });

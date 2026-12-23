@@ -660,3 +660,5 @@ a.button { display: inline-block; text-decoration: none; color: #fff; }
 .guests-wait-title { margin: 0.5rem 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
 .guests-wait { margin: 0; padding-left: 1.4rem; }
 .guests-wait li { padding: 0.2rem 0; overflow-wrap: anywhere; }
+.reg-form .optional { font-weight: 400; color: rgb(35 50 74 / 0.65); }
+.reg-form input[type="tel"] { font: 1rem var(--font-body); color: var(--ink-navy); padding: 0.55rem 0.7rem; border: 1px solid rgb(35 50 74 / 0.3); border-radius: 6px; background: #fff; }
