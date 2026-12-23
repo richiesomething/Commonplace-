@@ -1,10 +1,10 @@
 // Store hours: [open, close] in 24-hour time, indexed Sunday (0) to Saturday (6).
 // Keep in sync with the table in index.html. Use null for a closed day.
-const HOURS = [[10, 16], [9, 18], [9, 18], [9, 18], [9, 18], [9, 18], [9, 18]];
+const HOURS = [[11, 17], [10, 18], [10, 18], [10, 18], [10, 18], [10, 18], [10, 17]];
 
 // The day the shop opens, as "YYYY-MM-DD". Until then the badge says
-// "Opening Soon" instead of Open now / Closed now. Leave null if not set yet.
-const OPENS_ON = null;
+// "Opening January 9" instead of Open now / Closed now.
+const OPENS_ON = "2027-01-09";
 
 (function () {
   const now = new Date();
@@ -16,7 +16,7 @@ const OPENS_ON = null;
   const status = document.getElementById("open-status");
   status.hidden = false;
   if (!OPENS_ON || now < new Date(OPENS_ON + "T00:00:00")) {
-    status.textContent = "Opening Soon";
+    status.textContent = "Opening January 9";
     status.classList.add("is-soon");
     return;
   }

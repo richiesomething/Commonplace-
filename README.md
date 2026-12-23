@@ -17,7 +17,7 @@ python3 -m http.server 8000
 - `scrap-sundays.html`, `centered-rooted.html`: event pages with registration (`js/events.js` shows spots left, `js/register.js` runs the form)
 - `events-config.js`: which Square ticket item each event uses (read by `worker.js`; not served)
 - `about.html`: About Us, with Hailey's story
-- `js/hours.js`: open/closed status from the store hours (not loaded right now; hours are hidden until opening)
+- `js/hours.js`: store hours, opening date, and the Open now / Closed now badge on the home page
 - `css/styles.css`: colors and fonts live as CSS variables at the top
 - `assets/img/wordmark.webp`, `assets/img/storefront.webp`: brand artwork
 - `brand/palette.png`: the proposed color palette
