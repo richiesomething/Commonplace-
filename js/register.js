@@ -21,7 +21,7 @@
     const qty = Number(qtyEl.value);
     const total = price * qty + (addOnEl && addOnEl.checked ? addOnPrice * qty : 0);
     totalEl.textContent = open ? (total ? `Total: ${money(total)}` : "Free") : "";
-    if (open) submit.textContent = total ? "Continue to Payment" : "Reserve My Spot";
+    if (open) submit.textContent = "Reserve Your Spot";
   }
 
 
