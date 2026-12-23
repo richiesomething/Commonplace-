@@ -56,36 +56,29 @@
             <p class="event-meta">220 W 7th St., Heritage Square, Oxnard. Stop in and say hi!</p>
           </div>
         </li>
-        <li class="event">
+        <li class="event event--dated">
+          <div class="date-tile date-tile--blue" aria-hidden="true"><span class="date-tile-day">Sunday</span><span class="date-tile-num">17th</span></div>
           <div class="event-body">
-            <p class="eyebrow">Open Social</p>
-            <h3>Junk Journal Social</h3>
-            <p class="event-meta">Details coming soon</p>
-            <p class="spots-note" data-spots-for="junk-journal-social-2027-01-14" hidden>Limited spots available!</p>
+            <p class="eyebrow">Scrap Sundays Series</p>
+            <h3><a href="scrap-sundays.html">Year of Analog</a></h3>
+            <p class="event-meta"><time datetime="2027-01-17T17:00">Sunday, January 17</time> · 5–7pm · $12</p>
+            <p class="event-desc">A cozy journaling session with a "Year of Analog" themed scrap pack. Bring your own journal and basic supplies (glue, scissors, etc.).</p>
+            <p class="spots-note" data-spots-for="scrap-sundays-2027-01-17" hidden></p>
             <div class="event-actions">
-              <button class="button" type="button" data-signup="" data-event="Junk Journal Social" data-event-id="junk-journal-social-2027-01-14" data-open-label="Sign Up" disabled>Sign Ups Will Be Open Soon</button>
+              <a class="button" href="scrap-sundays.html">Get Tickets</a>
             </div>
           </div>
         </li>
-        <li class="event">
-          <div class="event-body">
-            <p class="eyebrow">Open Social</p>
-            <h3>Junk Journal Social</h3>
-            <p class="event-meta">Details coming soon</p>
-            <p class="spots-note" data-spots-for="junk-journal-social-2027-01-17" hidden>Limited spots available!</p>
-            <div class="event-actions">
-              <button class="button" type="button" data-signup="" data-event="Junk Journal Social" data-event-id="junk-journal-social-2027-01-17" data-open-label="Sign Up" disabled>Sign Ups Will Be Open Soon</button>
-            </div>
-          </div>
-        </li>
-        <li class="event">
+        <li class="event event--dated">
+          <div class="date-tile date-tile--ochre" aria-hidden="true"><span class="date-tile-day">Thursday</span><span class="date-tile-num">28th</span></div>
           <div class="event-body">
             <p class="eyebrow">Journal Club</p>
-            <h3>Centered &amp; Rooted: a faith-based journaling club</h3>
-            <p class="event-meta">Details coming soon</p>
-            <p class="spots-note" data-spots-for="centered-rooted-2027-01-21" hidden>Limited spots available!</p>
+            <h3><a href="centered-rooted.html">Centered &amp; Rooted Journal Club</a></h3>
+            <p class="event-meta"><time datetime="2027-01-28T18:00">Thursday, January 28</time> · 6–8pm · Free this time</p>
+            <p class="event-desc">Our faith-based journal club. Come after hours, bring your Bible and your journal, and settle in with community. Optional $5 mini scrap pack.</p>
+            <p class="spots-note" data-spots-for="centered-rooted-2027-01-28" hidden></p>
             <div class="event-actions">
-              <button class="button" type="button" data-signup="" data-event="Centered &amp; Rooted" data-event-id="centered-rooted-2027-01-21" data-open-label="Sign Up" disabled>Sign Ups Will Be Open Soon</button>
+              <a class="button" href="centered-rooted.html">Register</a>
             </div>
           </div>
         </li>
@@ -119,31 +112,6 @@
   </footer>
   <div class="gingham" aria-hidden="true"></div>
 
-  <dialog class="signup" id="signup-dialog" aria-labelledby="signup-title">
-    <form class="signup-form" id="signup-form" novalidate>
-      <h2 id="signup-title">Workshop Sign-Up</h2>
-      <p class="signup-when" id="signup-when" hidden></p>
-      <label for="signup-name">Name</label>
-      <input id="signup-name" name="name" type="text" autocomplete="name" required>
-      <label for="signup-email">Email</label>
-      <input id="signup-email" name="email" type="email" autocomplete="email" required>
-      <label for="signup-seats">Seats</label>
-      <select id="signup-seats" name="seats">
-        <option>1</option><option>2</option><option>3</option><option>4</option>
-      </select>
-      <p class="signup-error" id="signup-error" role="alert" hidden></p>
-      <div class="signup-actions">
-        <button class="button button--quiet" type="button" id="signup-cancel">Cancel</button>
-        <button class="button" type="submit">Save My Seat</button>
-      </div>
-    </form>
-    <div class="signup-done" id="signup-done" hidden>
-      <h2>You're on the list</h2>
-      <p id="signup-done-msg">We'll email you the date and time once they're set.</p>
-      <button class="button" type="button" id="signup-close">Done</button>
-    </div>
-  </dialog>
-  <script src="js/config.js"></script>
-  <script src="js/workshop.js"></script>
+  <script src="js/events.js"></script>
 </body>
 </html>

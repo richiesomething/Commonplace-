@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <title>Scrap Sundays: Year of Analog · Commonplace Stationery</title>
+  <meta name="description" content="Scrap Sundays at Commonplace Stationery: a cozy journaling session with a Year of Analog themed scrap pack. Sunday, January 17, 5–7pm, $12.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="theme-color" content="#23324A">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Commonplace Stationery">
+  <meta property="og:title" content="Scrap Sundays: Year of Analog · Commonplace Stationery">
+  <meta property="og:description" content="A cozy little shop for paper, pens, &amp; people who love them. Journals, stickers, washi tape, pens and more at 220 W 7th St. in Oxnard, CA.">
+  <meta property="og:url" content="https://commonplacestationery.com/scrap-sundays">
+  <meta property="og:image" content="https://commonplacestationery.com/assets/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustration of the Commonplace Stationery shop with the wordmark and tagline.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&family=IM+Fell+English:ital@1&family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="gingham" aria-hidden="true"></div>
+  <header class="site-header">
+      <img class="storefront" src="assets/img/storefront.webp" width="1522" height="901"
+           alt="Illustration of the Commonplace shop: a grey clapboard cottage with a red brick chimney, blue awnings over glass doors, and a white porch framed by shrubs.">
+      <a class="wordmark" href="index.html"><img src="assets/img/wordmark.webp" width="1769" height="401" alt="Commonplace Stationery, home"></a>
+      <p class="locale">Heritage Square <span aria-hidden="true">·</span> Oxnard</p>
+  </header>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="events.html" aria-current="page">Events</a>
+    <a href="brands.html">Brands</a>
+    <a href="about.html">About Us</a>
+  </nav>
+  <main class="page">
+    <p class="back-link"><a href="events.html">← All events</a></p>
+    <header class="event-hero">
+      <div class="date-tile date-tile--blue date-tile--lg" aria-hidden="true"><span class="date-tile-day">Sunday</span><span class="date-tile-num">17th</span></div>
+      <div>
+        <p class="eyebrow">Scrap Sundays Series</p>
+        <h1>Year of Analog</h1>
+        <p class="event-facts"><time datetime="2027-01-17T17:00">Sunday, January 17, 2027</time><br>5–7pm · $12 per person</p>
+      </div>
+    </header>
+
+    <section class="prose" aria-labelledby="about-title">
+      <h2 id="about-title">About this session</h2>
+      <p>A cozy journaling session with a "Year of Analog" themed scrap pack. Your ticket includes the scrap pack.</p>
+      <p><strong>Bring:</strong> your own journal and basic supplies (glue, scissors, etc.).</p>
+      <p><strong>Where:</strong> Commonplace Stationery, 220 W 7th St., Heritage Square, Oxnard.</p>
+    </section>
+
+    <section class="reg" aria-labelledby="reg-title">
+      <h2 id="reg-title">Register</h2>
+      <p class="spots-note" data-spots-for="scrap-sundays-2027-01-17" hidden></p>
+      <form class="reg-form" id="reg-form" data-event="scrap-sundays-2027-01-17" data-price-cents="1200" novalidate>
+        <label for="reg-name">Your name</label>
+        <input id="reg-name" name="name" type="text" autocomplete="name" required>
+        <label for="reg-email">Email</label>
+        <input id="reg-email" name="email" type="email" autocomplete="email" required>
+        <label for="reg-qty">Tickets</label>
+        <select id="reg-qty" name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        <div class="reg-trap" aria-hidden="true"><label for="reg-website">Leave this empty</label><input id="reg-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="reg-total" id="reg-total"></p>
+        <p class="reg-error" id="reg-error" role="alert" hidden></p>
+        <button class="button" type="submit" id="reg-submit" disabled>Registration Opens Soon</button>
+        <p class="reg-fine">Registration required. You'll pay securely through Square. All ticket sales are final. No refunds.</p>
+      </form>
+      <div class="reg-done" id="reg-done" hidden>
+        <h3>You're registered!</h3>
+        <p id="reg-done-msg">See you there.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" aria-labelledby="visit-title">
+    <div class="footer-inner">
+      <h2 id="visit-title">Visit Us</h2>
+      <div class="footer-cols">
+        <div class="footer-item">
+          <p class="footer-label">Address</p>
+          <address>220 W 7th St.<br>Oxnard, CA 93030</address>
+          <a class="footer-link" href="https://www.google.com/maps/search/?api=1&amp;query=220+W+7th+St%2C+Oxnard%2C+CA+93030" target="_blank" rel="noopener">Get directions</a>
+        </div>
+        <div class="footer-item">
+          <p class="footer-label">Email</p>
+          <p><a href="mailto:commonplace.stationery@gmail.com">commonplace.stationery@<wbr>gmail.com</a></p>
+        </div>
+        <div class="footer-item">
+          <p class="footer-label">Instagram</p>
+          <p><a href="https://www.instagram.com/commonplacestationery/" target="_blank" rel="noopener">@commonplacestationery</a></p>
+        </div>
+        <div class="footer-item">
+          <p class="footer-label">Hours</p>
+          <p>Soft opening: Sat, Jan 9, 10am – 5pm<br>Regular hours coming soon</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <div class="gingham" aria-hidden="true"></div>
+
+  <script src="js/events.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>
