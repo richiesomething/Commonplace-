@@ -7,7 +7,7 @@
 // An event with no ticketVariationId shows "Registration opens soon".
 
 export const LOCATION_ID = "LDFWF23VZVBAD"; // Commonplace Stationery, 220 W 7th St
-export const MAX_TICKETS_PER_ORDER = 4;
+export const MAX_TICKETS_PER_ORDER = 1; // one ticket per person
 export const SITE = "https://commonplacestationery.com";
 
 export const EVENTS = {

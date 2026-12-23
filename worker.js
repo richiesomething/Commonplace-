@@ -95,6 +95,24 @@ async function customerFor(env, name, email) {
   return made.customer.id;
 }
 
+// One ticket per person: has this customer already completed an order with this ticket?
+async function alreadyRegistered(env, customerId, variationId) {
+  let cursor;
+  do {
+    const page = await sq(env, "POST", "/orders/search", {
+      location_ids: [LOCATION_ID],
+      limit: 100,
+      ...(cursor ? { cursor } : {}),
+      query: { filter: { customer_filter: { customer_ids: [customerId] }, state_filter: { states: ["COMPLETED"] } } },
+    });
+    for (const o of page.orders || []) {
+      if ((o.line_items || []).some((li) => li.catalog_object_id === variationId)) return true;
+    }
+    cursor = page.cursor;
+  } while (cursor);
+  return false;
+}
+
 async function register(request, env) {
   let body;
   try {
@@ -121,6 +139,9 @@ async function register(request, env) {
   if (qty > left) return json({ ok: false, error: "not_enough", spotsLeft: left }, 409);
 
   const customerId = await customerFor(env, name, email);
+  if (await alreadyRegistered(env, customerId, e.ticketVariationId)) {
+    return json({ ok: false, error: "already_registered" }, 409);
+  }
   const lineItems = [{ catalog_object_id: e.ticketVariationId, quantity: String(qty) }];
   if (addOn) lineItems.push({ catalog_object_id: e.addOn.variationId, quantity: String(qty) });
   const total = e.priceCents * qty + (addOn ? e.addOn.priceCents * qty : 0);

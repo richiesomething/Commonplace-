@@ -24,11 +24,6 @@
     if (open) submit.textContent = total ? "Continue to Payment" : "Reserve My Spot";
   }
 
-  function limitQty(left) {
-    const max = Math.max(1, Math.min(4, left));
-    [...qtyEl.options].forEach((o) => { o.hidden = o.disabled = Number(o.value) > max; });
-    if (Number(qtyEl.value) > max) qtyEl.value = String(max);
-  }
 
   function showError(msg, field) {
     errorEl.textContent = msg;
@@ -49,11 +44,9 @@
     if (s.spotsLeft <= 0) { submit.textContent = "Sold Out"; return; }
     open = true;
     submit.disabled = false;
-    limitQty(s.spotsLeft);
     update();
   });
 
-  qtyEl.addEventListener("change", update);
   if (addOnEl) addOnEl.addEventListener("change", update);
 
   form.addEventListener("submit", async (e) => {
@@ -82,11 +75,11 @@
       if (data.ok) {
         form.hidden = true;
         done.hidden = false;
-        doneMsg.textContent = `You're on the list for ${qtyEl.value === "1" ? "1 spot" : qtyEl.value + " spots"}. See you there!`;
+        doneMsg.textContent = "You're on the list. See you there!";
         return;
       }
       if (data.error === "full") { submit.textContent = "Sold Out"; return showError("Sorry, this event just sold out."); }
-      if (data.error === "not_enough") { limitQty(data.spotsLeft); update(); submit.disabled = false; return showError(`Only ${data.spotsLeft} ${data.spotsLeft === 1 ? "spot is" : "spots are"} left. Choose fewer.`, qtyEl); }
+      if (data.error === "already_registered") { submit.textContent = label; submit.disabled = false; return showError("You're already registered for this event with that email. It's 1 ticket per person."); }
       submit.textContent = label; submit.disabled = false;
       showError("Something went wrong. Please try again, or email us at commonplace.stationery@gmail.com.");
     } catch {

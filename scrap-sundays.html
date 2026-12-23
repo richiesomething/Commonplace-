@@ -65,13 +65,12 @@
         <input id="reg-name" name="name" type="text" autocomplete="name" required>
         <label for="reg-email">Email</label>
         <input id="reg-email" name="email" type="email" autocomplete="email" required>
-        <label for="reg-qty">Tickets</label>
-        <select id="reg-qty" name="qty"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        <input type="hidden" id="reg-qty" name="qty" value="1">
         <div class="reg-trap" aria-hidden="true"><label for="reg-website">Leave this empty</label><input id="reg-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <p class="reg-total" id="reg-total"></p>
         <p class="reg-error" id="reg-error" role="alert" hidden></p>
         <button class="button" type="submit" id="reg-submit" disabled>Registration Opens Soon</button>
-        <p class="reg-fine">Registration required. You'll pay securely through Square. All ticket sales are final. No refunds.</p>
+        <p class="reg-fine">1 ticket per person. Registration required. You'll pay securely through Square. All ticket sales are final. No refunds.</p>
       </form>
       <div class="reg-done" id="reg-done" hidden>
         <h3>You're registered!</h3>
