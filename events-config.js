@@ -16,18 +16,18 @@ export const EVENTS = {
     when: "Sunday, January 17, 5–7pm",
     page: "scrap-sundays.html",
     priceCents: 1200,
-    ticketVariationId: "", // Square item variation ID of the $12 ticket
+    ticketVariationId: "UPI7A6G4PP7BS5I2F6XA5O7Z", // Square: "Scrap Sundays: Year of Analog – Jan 17 Ticket"
   },
   "centered-rooted-2027-01-28": {
     name: "Centered & Rooted Journal Club",
     when: "Thursday, January 28, 6–8pm",
     page: "centered-rooted.html",
     priceCents: 0,
-    ticketVariationId: "", // Square item variation ID of the free RSVP
+    ticketVariationId: "3MGDIPAVTIUFF3KHZGEZJYKH", // Square: "Centered & Rooted Journal Club – Jan 28 RSVP"
     addOn: {
       name: "Mini scrap pack",
       priceCents: 500,
-      variationId: "", // Square item variation ID of the $5 mini scrap pack
+      variationId: "XX2VS2ZET36XZIW4QK3YZDPH", // Square: "Mini Scrap Pack (Centered & Rooted)"
     },
   },
 };
