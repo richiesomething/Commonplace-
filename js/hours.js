@@ -17,6 +17,8 @@ const OPENS_ON = "2027-01-09";
   status.hidden = false;
   if (!OPENS_ON || now < new Date(OPENS_ON + "T00:00:00")) {
     status.textContent = "Opening January 9";
+    const title = document.getElementById("hours-title");
+    if (title) title.textContent = "Store Hours (starting January 9)";
     status.classList.add("is-soon");
     return;
   }

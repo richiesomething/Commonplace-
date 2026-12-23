@@ -631,3 +631,19 @@ a.button { display: inline-block; text-decoration: none; color: #fff; }
 .reg-fine { margin: 0.3rem 0 0; font-size: 0.85rem; color: rgb(35 50 74 / 0.75); }
 .reg-done h3 { margin: 0 0 0.3rem; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; }
 .reg-done p { margin: 0; }
+
+/* Before opening day: a red band under the menu (see js/banner.js) */
+.opening-banner {
+  margin: 0;
+  padding-block: 0.6rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--tomato-red);
+  color: #fff;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.opening-banner strong { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; letter-spacing: 0.02em; }
+.opening-banner a { color: #fff; text-decoration-color: rgb(255 255 255 / 0.7); }
+@media (max-width: 480px) { .opening-banner strong { display: block; } }
