@@ -6,6 +6,10 @@
 // Fill in the Square variation IDs once the ticket items exist in Square.
 // An event with no ticketVariationId shows "Registration opens soon".
 
+// Master switch for sign-ups. false = event pages show "Registration Opens
+// Soon" and the Worker refuses registrations. Set to true to open sign-ups.
+export const REGISTRATION_OPEN = false;
+
 export const LOCATION_ID = "LDFWF23VZVBAD"; // Commonplace Stationery, 220 W 7th St
 export const MAX_TICKETS_PER_ORDER = 1; // one ticket per person
 export const SITE = "https://commonplacestationery.com";
@@ -24,12 +28,7 @@ export const EVENTS = {
     when: "Thursday, January 28, 6–8pm",
     page: "centered-rooted.html",
     ends: "2027-01-28T20:00:00-08:00",
-    priceCents: 0,
-    ticketVariationId: "3MGDIPAVTIUFF3KHZGEZJYKH", // Square: "Centered & Rooted Journal Club – Jan 28 RSVP"
-    addOn: {
-      name: "Mini scrap pack",
-      priceCents: 500,
-      variationId: "XX2VS2ZET36XZIW4QK3YZDPH", // Square: "Mini Scrap Pack (Centered & Rooted)"
-    },
+    priceCents: 500, // includes snacks and a mini scrap pack
+    ticketVariationId: "3MGDIPAVTIUFF3KHZGEZJYKH", // Square: the Centered & Rooted Jan 28 item (its price must match, $5)
   },
 };

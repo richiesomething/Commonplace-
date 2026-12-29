@@ -36,6 +36,18 @@ window.CommonplaceEvents = (function () {
       el.classList.toggle("is-full", text === "Sold out");
     });
   }
-  load().then(showSpots);
+  // Event-card buttons stay greyed out ("Registration Opens Soon") until sign-ups open.
+  function showButtons(events) {
+    document.querySelectorAll("[data-reg-for]").forEach((a) => {
+      const s = events && events[a.dataset.regFor];
+      if (s && s.open) {
+        a.href = a.dataset.href;
+        a.textContent = s.spotsLeft > 0 ? "Reserve Your Spot" : "Join the Waitlist";
+        a.classList.remove("is-disabled");
+        a.removeAttribute("aria-disabled");
+      }
+    });
+  }
+  load().then((events) => { showSpots(events); showButtons(events); });
   return { load, showSpots };
 })();

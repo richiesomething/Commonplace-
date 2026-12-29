@@ -13,7 +13,7 @@
 // Variables and Secrets): SQUARE_ACCESS_TOKEN, the shop's Square production
 // access token. It is never sent to the browser.
 
-import { EVENTS, LOCATION_ID, MAX_TICKETS_PER_ORDER, SITE } from "./events-config.js";
+import { EVENTS, LOCATION_ID, MAX_TICKETS_PER_ORDER, REGISTRATION_OPEN, SITE } from "./events-config.js";
 
 const SQUARE_API = "https://connect.squareup.com/v2";
 const SQUARE_VERSION = "2025-01-23";
@@ -77,6 +77,7 @@ async function eventsStatus(env) {
   for (const [slug, e] of Object.entries(EVENTS)) {
     const over = e.ends && Date.now() > Date.parse(e.ends);
     out[slug] = over ? { open: false, over: true }
+      : !REGISTRATION_OPEN ? { open: false, soon: true }
       : e.ticketVariationId ? { open: true, spotsLeft: left[e.ticketVariationId] ?? 0 } : { open: false };
   }
   return out;
@@ -140,6 +141,7 @@ async function alreadyRegistered(env, customerId, variationId) {
 }
 
 async function register(request, env) {
+  if (!REGISTRATION_OPEN) return json({ ok: false, error: "not_open" }, 400);
   let body;
   try {
     body = await request.json();
@@ -228,6 +230,7 @@ async function waitlistGroup(env, e, create) {
 }
 
 async function joinWaitlist(request, env) {
+  if (!REGISTRATION_OPEN) return json({ ok: false, error: "not_open" }, 400);
   let body;
   try {
     body = await request.json();
