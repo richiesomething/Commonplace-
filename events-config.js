@@ -20,7 +20,7 @@ export const EVENTS = {
     when: "Sunday, January 17, 5–7pm",
     page: "scrap-sundays.html",
     ends: "2027-01-17T19:00:00-08:00", // registration closes when the event ends
-    priceCents: 1200,
+    priceCents: 1500,
     ticketVariationId: "UPI7A6G4PP7BS5I2F6XA5O7Z", // Square: "Scrap Sundays: Year of Analog – Jan 17 Ticket"
   },
   "centered-rooted-2027-01-28": {
@@ -28,7 +28,7 @@ export const EVENTS = {
     when: "Thursday, January 28, 6–8pm",
     page: "centered-rooted.html",
     ends: "2027-01-28T20:00:00-08:00",
-    priceCents: 500, // includes snacks and a mini scrap pack
-    ticketVariationId: "3MGDIPAVTIUFF3KHZGEZJYKH", // Square: the Centered & Rooted Jan 28 item (its price must match, $5)
+    priceCents: 1000, // includes snacks and a mini scrap pack
+    ticketVariationId: "3MGDIPAVTIUFF3KHZGEZJYKH", // Square: the Centered & Rooted Jan 28 item (its price must match, $10)
   },
 };
