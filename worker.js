@@ -219,6 +219,8 @@ async function register(request, env) {
 
 // The customer used to test registration before launch; left out of guest lists.
 const TEST_EMAIL = "website-test@commonplacestationery.com";
+// The free test registration from Dec 2026 (its customer was later deleted).
+const TEST_ORDER_IDS = new Set(["3unLEyMvqCvIEmqNXM4DxjNLJrYZY"]);
 
 const waitlistName = (e) => `Waitlist: ${e.name} (${e.when})`.slice(0, 100);
 
@@ -296,7 +298,7 @@ async function guestList(request, env) {
     for (const o of page.orders || []) {
       for (const li of o.line_items || []) {
         const slug = byVariation[li.catalog_object_id];
-        if (!slug) continue;
+        if (!slug || TEST_ORDER_IDS.has(o.id)) continue;
         const e = EVENTS[slug];
         guests[slug].push({
           orderId: o.id,
