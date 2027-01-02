@@ -30,7 +30,7 @@ The site deploys to Cloudflare (Worker named `commonplace`) on every push to `ma
 - `wrangler.jsonc`: Worker settings. Pages and images are served as static assets.
 - `worker.js`: handles `/api/*` only: `/api/events` (spots left from Square stock) and `/api/register` (Square checkout link for paid tickets, or a $0 Square order for free registrations), `/api/waitlist` (adds people to a Square customer group when an event is full) and `/api/guests` (guest list; needs the `X-Guest-Password` header).
 - `.assetsignore`: repo files that are not served on the website.
-- Secret `GUEST_LIST_PASSWORD` (Cloudflare, Production) unlocks the guest list page.
+- Secret `GUEST_LIST_PASSWORD` (Cloudflare, Production) unlocks the guest list page, and is also the test key: open any page with `?test=<password>` to try registration before `REGISTRATION_OPEN` is true (`?test=off` ends it).
 - Secret `SQUARE_ACCESS_TOKEN` is set in Cloudflare (Workers & Pages > commonplace > Settings > Variables and Secrets), never in this repo. Check it with `/api/square/status`.
 
 ## Palette

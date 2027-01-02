@@ -70,14 +70,22 @@ async function spotsLeft(env, variationIds) {
   return left;
 }
 
-async function eventsStatus(env) {
+// Test mode: the owner can try the whole sign-up flow before registration opens.
+// Pages send the key as X-Test-Key; it must match the GUEST_LIST_PASSWORD secret.
+function isTester(request, env) {
+  const key = request.headers.get("X-Test-Key") || "";
+  return Boolean(env.GUEST_LIST_PASSWORD && key && sameSecret(key, env.GUEST_LIST_PASSWORD));
+}
+const registrationOpen = (request, env) => REGISTRATION_OPEN || isTester(request, env);
+
+async function eventsStatus(env, open) {
   const ids = Object.values(EVENTS).map((e) => e.ticketVariationId).filter(Boolean);
   const left = await spotsLeft(env, ids);
   const out = {};
   for (const [slug, e] of Object.entries(EVENTS)) {
     const over = e.ends && Date.now() > Date.parse(e.ends);
     out[slug] = over ? { open: false, over: true }
-      : !REGISTRATION_OPEN ? { open: false, soon: true }
+      : !open ? { open: false, soon: true }
       : e.ticketVariationId ? { open: true, spotsLeft: left[e.ticketVariationId] ?? 0 } : { open: false };
   }
   return out;
@@ -141,7 +149,7 @@ async function alreadyRegistered(env, customerId, variationId) {
 }
 
 async function register(request, env) {
-  if (!REGISTRATION_OPEN) return json({ ok: false, error: "not_open" }, 400);
+  if (!registrationOpen(request, env)) return json({ ok: false, error: "not_open" }, 400);
   let body;
   try {
     body = await request.json();
@@ -230,7 +238,7 @@ async function waitlistGroup(env, e, create) {
 }
 
 async function joinWaitlist(request, env) {
-  if (!REGISTRATION_OPEN) return json({ ok: false, error: "not_open" }, 400);
+  if (!registrationOpen(request, env)) return json({ ok: false, error: "not_open" }, 400);
   let body;
   try {
     body = await request.json();
@@ -360,7 +368,8 @@ export default {
     if (url.pathname === "/api/events" && request.method === "GET") {
       if (!env.SQUARE_ACCESS_TOKEN) return json({ ok: false, error: "no_token" }, 503);
       try {
-        return json({ ok: true, events: await eventsStatus(env) });
+        const test = request.headers.has("X-Test-Key") ? { test: isTester(request, env) } : {};
+        return json({ ok: true, ...test, events: await eventsStatus(env, registrationOpen(request, env)) });
       } catch (err) {
         return json({ ok: false, error: String(err.message || err) }, 502);
       }

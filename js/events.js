@@ -11,16 +11,49 @@
   if (list && none) none.hidden = [...list.children].some((li) => !li.hidden);
 })();
 
+// Test mode: open any page with ?test=<guest list password> to try registration
+// before it opens. The key is kept for this browser tab only; ?test=off ends it.
+window.CommonplaceTest = (function () {
+  const KEY = "commonplace-test-key";
+  const params = new URLSearchParams(location.search);
+  try {
+    if (params.has("test")) {
+      const v = params.get("test");
+      if (v && v !== "off") sessionStorage.setItem(KEY, v);
+      else sessionStorage.removeItem(KEY);
+      params.delete("test");
+      const q = params.toString();
+      history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+    }
+  } catch {}
+  let key = null;
+  try { key = sessionStorage.getItem(KEY); } catch {}
+  return { headers: () => (key ? { "X-Test-Key": key } : {}), on: Boolean(key) };
+})();
+
 window.CommonplaceEvents = (function () {
   let cached = null;
   function load() {
     if (!cached) {
-      cached = fetch("/api/events", { cache: "no-store" })
+      cached = fetch("/api/events", { cache: "no-store", headers: window.CommonplaceTest.headers() })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => (d && d.ok ? d.events : null))
+        .then((d) => {
+          if (window.CommonplaceTest.on && d) showTestBadge(d.test === true);
+          return d && d.ok ? d.events : null;
+        })
         .catch(() => null);
     }
     return cached;
+  }
+  function showTestBadge(ok) {
+    const b = document.createElement("p");
+    b.className = "test-badge" + (ok ? "" : " is-bad");
+    b.textContent = ok ? "Test mode: registration is open for you only. Real charges apply." : "Test key not accepted.";
+    const off = document.createElement("a");
+    off.href = "?test=off";
+    off.textContent = "End test";
+    b.append(" ", off);
+    document.body.prepend(b);
   }
   function spotsText(s) {
     if (!s || !s.open) return "";

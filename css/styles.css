@@ -665,3 +665,8 @@ a.button { display: inline-block; text-decoration: none; color: #fff; }
 
 /* Greyed-out button before registration opens */
 .button.is-disabled { opacity: 0.55; cursor: default; pointer-events: none; }
+
+/* Owner test mode (see js/events.js) */
+.test-badge { position: sticky; top: 0; z-index: 50; margin: 0; padding: 0.5rem 1rem; background: var(--ochre); color: var(--ink-navy); text-align: center; font-size: 0.9rem; font-weight: 600; }
+.test-badge.is-bad { background: var(--tomato-red); color: #fff; }
+.test-badge a { color: inherit; margin-left: 0.5rem; }
