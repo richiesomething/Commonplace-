@@ -132,8 +132,8 @@ async function customerFor(env, name, email, phone) {
 
 // One ticket per person: has this customer already completed an order with this ticket?
 // A sign-up counts once it's paid: orders paid through Square's online checkout
-// stay OPEN (paid, not yet picked up); $0 orders are COMPLETED. Fully refunded
-// orders don't count, so a refunded spot can be taken again.
+// stay OPEN (paid, not yet picked up); $0 orders are COMPLETED. Refunds are
+// handled in paidSignups (Square records them as separate return orders).
 const SIGNUP_STATES = ["OPEN", "COMPLETED"];
 function isPaidSignup(o) {
   const total = (o.total_money && o.total_money.amount) || 0;
@@ -142,21 +142,51 @@ function isPaidSignup(o) {
   return paid && !(total > 0 && refunded >= total);
 }
 
-async function alreadyRegistered(env, customerId, variationId) {
+// Every paid event sign-up since ticket sales began, with refunded tickets taken
+// out. Square records a refund as a separate return order that points back at
+// the original (returns[].source_order_id), so returns are subtracted here.
+async function paidSignups(env) {
+  const ticketIds = new Set(Object.values(EVENTS).map((e) => e.ticketVariationId).filter(Boolean));
+  const orders = [];
+  const returned = {}; // "orderId|variationId" -> quantity returned
   let cursor;
   do {
     const page = await sq(env, "POST", "/orders/search", {
       location_ids: [LOCATION_ID],
-      limit: 100,
+      limit: 500,
       ...(cursor ? { cursor } : {}),
-      query: { filter: { customer_filter: { customer_ids: [customerId] }, state_filter: { states: SIGNUP_STATES } } },
+      query: {
+        filter: {
+          state_filter: { states: SIGNUP_STATES },
+          date_time_filter: { created_at: { start_at: "2026-12-20T00:00:00Z" } },
+        },
+        sort: { sort_field: "CREATED_AT", sort_order: "ASC" },
+      },
     });
     for (const o of page.orders || []) {
-      if (isPaidSignup(o) && (o.line_items || []).some((li) => li.catalog_object_id === variationId)) return true;
+      for (const r of o.returns || []) {
+        for (const li of r.return_line_items || []) {
+          const k = `${r.source_order_id}|${li.catalog_object_id}`;
+          returned[k] = (returned[k] || 0) + Number(li.quantity || 0);
+        }
+      }
+      if (isPaidSignup(o) && !TEST_ORDER_IDS.has(o.id)) orders.push(o);
     }
     cursor = page.cursor;
   } while (cursor);
-  return false;
+  const out = [];
+  for (const o of orders) {
+    for (const li of o.line_items || []) {
+      if (!ticketIds.has(li.catalog_object_id)) continue;
+      const left = Number(li.quantity || 0) - (returned[`${o.id}|${li.catalog_object_id}`] || 0);
+      if (left > 0) out.push({ order: o, variationId: li.catalog_object_id });
+    }
+  }
+  return out;
+}
+
+async function alreadyRegistered(env, customerId, variationId) {
+  return (await paidSignups(env)).some((s) => s.order.customer_id === customerId && s.variationId === variationId);
 }
 
 async function register(request, env) {
@@ -291,38 +321,18 @@ async function guestList(request, env) {
   const byVariation = Object.fromEntries(events.map(([slug, e]) => [e.ticketVariationId, slug]));
   const guests = Object.fromEntries(events.map(([slug]) => [slug, []]));
 
-  // Completed orders since ticket sales began that include an event ticket.
-  let cursor;
-  do {
-    const page = await sq(env, "POST", "/orders/search", {
-      location_ids: [LOCATION_ID],
-      limit: 500,
-      ...(cursor ? { cursor } : {}),
-      query: {
-        filter: {
-          state_filter: { states: SIGNUP_STATES },
-          date_time_filter: { created_at: { start_at: "2026-12-20T00:00:00Z" } },
-        },
-        sort: { sort_field: "CREATED_AT", sort_order: "ASC" },
-      },
+  for (const { order: o, variationId } of await paidSignups(env)) {
+    const slug = byVariation[variationId];
+    if (!slug) continue;
+    const e = EVENTS[slug];
+    guests[slug].push({
+      orderId: o.id,
+      customerId: o.customer_id || "",
+      registeredAt: o.created_at,
+      addOn: Boolean(e.addOn && (o.line_items || []).some((x) => x.catalog_object_id === e.addOn.variationId)),
+      paid: (o.total_money && o.total_money.amount) || 0,
     });
-    for (const o of page.orders || []) {
-      if (!isPaidSignup(o)) continue;
-      for (const li of o.line_items || []) {
-        const slug = byVariation[li.catalog_object_id];
-        if (!slug || TEST_ORDER_IDS.has(o.id)) continue;
-        const e = EVENTS[slug];
-        guests[slug].push({
-          orderId: o.id,
-          customerId: o.customer_id || "",
-          registeredAt: o.created_at,
-          addOn: Boolean(e.addOn && (o.line_items || []).some((x) => x.catalog_object_id === e.addOn.variationId)),
-          paid: (o.total_money && o.total_money.amount) || 0,
-        });
-      }
-    }
-    cursor = page.cursor;
-  } while (cursor);
+  }
 
   // Names and emails from Square Customers.
   const ids = [...new Set(Object.values(guests).flat().map((g) => g.customerId).filter(Boolean))];
