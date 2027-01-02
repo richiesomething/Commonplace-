@@ -131,6 +131,17 @@ async function customerFor(env, name, email, phone) {
 }
 
 // One ticket per person: has this customer already completed an order with this ticket?
+// A sign-up counts once it's paid: orders paid through Square's online checkout
+// stay OPEN (paid, not yet picked up); $0 orders are COMPLETED. Fully refunded
+// orders don't count, so a refunded spot can be taken again.
+const SIGNUP_STATES = ["OPEN", "COMPLETED"];
+function isPaidSignup(o) {
+  const total = (o.total_money && o.total_money.amount) || 0;
+  const refunded = (o.refunded_money && o.refunded_money.amount) || 0;
+  const paid = total === 0 || (o.tenders || []).length > 0;
+  return paid && !(total > 0 && refunded >= total);
+}
+
 async function alreadyRegistered(env, customerId, variationId) {
   let cursor;
   do {
@@ -138,10 +149,10 @@ async function alreadyRegistered(env, customerId, variationId) {
       location_ids: [LOCATION_ID],
       limit: 100,
       ...(cursor ? { cursor } : {}),
-      query: { filter: { customer_filter: { customer_ids: [customerId] }, state_filter: { states: ["COMPLETED"] } } },
+      query: { filter: { customer_filter: { customer_ids: [customerId] }, state_filter: { states: SIGNUP_STATES } } },
     });
     for (const o of page.orders || []) {
-      if ((o.line_items || []).some((li) => li.catalog_object_id === variationId)) return true;
+      if (isPaidSignup(o) && (o.line_items || []).some((li) => li.catalog_object_id === variationId)) return true;
     }
     cursor = page.cursor;
   } while (cursor);
@@ -289,13 +300,14 @@ async function guestList(request, env) {
       ...(cursor ? { cursor } : {}),
       query: {
         filter: {
-          state_filter: { states: ["COMPLETED"] },
-          date_time_filter: { closed_at: { start_at: "2026-12-20T00:00:00Z" } },
+          state_filter: { states: SIGNUP_STATES },
+          date_time_filter: { created_at: { start_at: "2026-12-20T00:00:00Z" } },
         },
-        sort: { sort_field: "CLOSED_AT", sort_order: "ASC" },
+        sort: { sort_field: "CREATED_AT", sort_order: "ASC" },
       },
     });
     for (const o of page.orders || []) {
+      if (!isPaidSignup(o)) continue;
       for (const li of o.line_items || []) {
         const slug = byVariation[li.catalog_object_id];
         if (!slug || TEST_ORDER_IDS.has(o.id)) continue;
@@ -303,7 +315,7 @@ async function guestList(request, env) {
         guests[slug].push({
           orderId: o.id,
           customerId: o.customer_id || "",
-          registeredAt: o.closed_at || o.created_at,
+          registeredAt: o.created_at,
           addOn: Boolean(e.addOn && (o.line_items || []).some((x) => x.catalog_object_id === e.addOn.variationId)),
           paid: (o.total_money && o.total_money.amount) || 0,
         });
